@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>React Components Practice - Fakeha Amreen</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- React + ReactDOM (CDN) -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+
+    <!-- Babel so we can write JSX in the browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState } = React;
+
+      /* ===========================
+         1. Header Component
+         =========================== */
+      function Header({ title, subtitle }) {
+        return (
+          <header className="header">
+            <h1>{title}</h1>
+            <p>{subtitle}</p>
+          </header>
+        );
+      }
+
+      /* ===========================
+         2. Reusable Button Component
+         =========================== */
+      function Button({ children, onClick, variant = "primary", type = "button" }) {
+        const className = "btn " + (variant === "secondary" ? "btn-secondary" : "btn-primary");
+        return (
+          <button type={type} className={className} onClick={onClick}>
+            {children}
+          </button>
+        );
+      }
+
+      /* ===========================
+         3. Card Component
+         =========================== */
+      function Card({ title, tag, children }) {
+        return (
+          <div className="card">
+            <div className="card-header">
+              <h3>{title}</h3>
+              {tag && <span className="card-tag">{tag}</span>}
+            </div>
+            <div className="card-body">{children}</div>
+          </div>
+        );
+      }
+
+      /* ===========================
+         4. Form Component
+         Uses state internally and passes
+         data up using props (onAddCard)
+         =========================== */
+      function CardForm({ onAddCard }) {
+        const [title, setTitle] = useState("");
+        const [tag, setTag] = useState("");
+        const [description, setDescription] = useState("");
+
+        function handleSubmit(e) {
+          e.preventDefault();
+          if (!title.trim() || !description.trim()) return;
+
+          onAddCard({
+            id: Date.now(),
+            title,
+            tag,
+            description,
+          });
+
+          // clear inputs
+          setTitle("");
+          setTag("");
+          setDescription("");
+        }
+
+        return (
+          <form className="form" onSubmit={handleSubmit}>
+            <h2>Add a New Card</h2>
+
+            <label>
+              Title
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Enter card title"
+              />
+            </label>
+
+            <label>
+              Tag (optional)
+              <input
+                type="text"
+                value={tag}
+                onChange={(e) => setTag(e.target.value)}
+                placeholder="Example: React, UI, Practice"
+              />
+            </label>
+
+            <label>
+              Description
+              <textarea
+                rows="3"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Write a short description..."
+              />
+            </label>
+
+            <div className="form-actions">
+              <Button type="submit">Add Card</Button>
+            </div>
+          </form>
+        );
+      }
+
+      /* ===========================
+         5. Footer Component
+         =========================== */
+      function Footer({ author }) {
+        const year = new Date().getFullYear();
+        return (
+          <footer className="footer">
+            <p>
+              Built by <strong>{author}</strong> · React Components Practice · {year}
+            </p>
+          </footer>
+        );
+      }
+
+      /* ===========================
+         Parent App Component
+         Uses state + props to render
+         everything dynamically
+         =========================== */
+      function App() {
+        const [cards, setCards] = useState([
+          {
+            id: 1,
+            title: "Header Component",
+            tag: "Reusable",
+            description:
+              "Displays the page title and subtitle. Title and subtitle are passed using props.",
+          },
+          {
+            id: 2,
+            title: "Card Component",
+            tag: "Props",
+            description:
+              "Shows content inside a card layout. Title and tag come from props, description is children.",
+          },
+        ]);
+
+        const [showCards, setShowCards] = useState(true);
+
+        function handleAddCard(card) {
+          setCards((prev) => [card, ...prev]);
+        }
+
+        function toggleCards() {
+          setShowCards((prev) => !prev);
+        }
+
+        return (
+          <div className="app">
+            <Header
+              title="React Components Practice"
+              subtitle="Reusable Components · Props · State · Dynamic Rendering"
+            />
+
+            <main className="main">
+              <section className="left-panel">
+                <CardForm onAddCard={handleAddCard} />
+
+                <div className="info-box">
+                  <h2>Reusable Components Used</h2>
+                  <ul>
+                    <li>
+                      <strong>Header</strong> – shows title and subtitle passed as props.
+                    </li>
+                    <li>
+                      <strong>Button</strong> – used in form and to toggle card list.
+                    </li>
+                    <li>
+                      <strong>Card</strong> – displays information using props & children.
+                    </li>
+                    <li>
+                      <strong>Form</strong> – manages its own state and updates parent.
+                    </li>
+                    <li>
+                      <strong>Footer</strong> – displays author and current year via props.
+                    </li>
+                  </ul>
+                </div>
+              </section>
+
+              <section className="right-panel">
+                <div className="cards-header">
+                  <h2>Cards Preview</h2>
+                  <Button variant="secondary" onClick={toggleCards}>
+                    {showCards ? "Hide Cards" : "Show Cards"}
+                  </Button>
+                </div>
+
+                {showCards ? (
+                  cards.length > 0 ? (
+                    <div className="cards-list">
+                      {cards.map((card) => (
+                        <Card key={card.id} title={card.title} tag={card.tag}>
+                          <p>{card.description}</p>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="empty-state">No cards yet. Add one using the form.</p>
+                  )
+                ) : (
+                  <p className="empty-state">Cards are hidden. Click the button to show them.</p>
+                )}
+              </section>
+            </main>
+
+            <Footer author="Fakeha Amreen" />
+          </div>
+        );
+      }
+
+      // Mount the React App
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
